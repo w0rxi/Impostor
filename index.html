@@ -1,1 +1,317 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kto je špión? 🕵️</title>
 
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    width:95%;
+    max-width:500px;
+    text-align:center;
+}
+
+h1{ margin-bottom:10px; }
+
+input, select, button, textarea{
+    padding:12px;
+    margin:5px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    background:#3b82f6;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{ transform:scale(1.05); }
+
+.card{
+    margin:20px auto;
+    width:320px;
+    height:220px;
+    border-radius:20px;
+    background:white;
+    color:black;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:34px;
+    font-weight:bold;
+    position:relative;
+    overflow:hidden;
+}
+
+#cover{
+    position:absolute;
+    inset:0;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    user-select:none;
+}
+
+#progress{
+    width:320px;
+    height:10px;
+    background:#334155;
+    border-radius:10px;
+    margin:auto;
+    overflow:hidden;
+}
+
+#bar{
+    width:0%;
+    height:100%;
+    background:#22c55e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SETUP -->
+<div id="setup">
+
+<h1>🕵️ Kto je špión?</h1>
+
+<p>Počet hráčov</p>
+<input type="number" id="count" min="3" max="20" value="5">
+
+<p>Počet špiónov</p>
+<input type="number" id="spies" min="1" max="10" value="1">
+
+<h3>Meny hráčov</h3>
+<textarea id="names">Peter, Jano, Marek, Tomáš, Luka</textarea>
+
+<h3>Kategórie</h3>
+<select id="cats" multiple size="8">
+<option>Mestá</option>
+<option>Krajiny</option>
+<option>Zvieratá</option>
+<option>Povolania</option>
+<option>Športy</option>
+<option>Školské predmety</option>
+<option>Jedlá</option>
+<option>Nápoje</option>
+<option>Dopravné prostriedky</option>
+<option>Predmety v domácnosti</option>
+<option>Značky aplikácií</option>
+<option>Značky áut</option>
+<option>Superhrdinovia</option>
+<option>Biblické postavy</option>
+<option>Biblické miesta</option>
+<option>Knihy Biblie</option>
+<option>Zázraky v Biblii</option>
+<option>Biblické predmety</option>
+</select>
+
+<br>
+<button onclick="startGame()">Začať hru</button>
+
+</div>
+
+<!-- GAME -->
+<div id="game" style="display:none">
+
+<h2 id="title"></h2>
+
+<div class="card">
+<div id="word"></div>
+
+<div id="cover">
+👆 Podrž 0.7s
+</div>
+</div>
+
+<div id="progress">
+<div id="bar"></div>
+</div>
+
+<br>
+
+<button id="nextBtn" style="display:none" onclick="nextPlayer()">Ďalší hráč</button>
+
+<button id="revealBtn" style="display:none" onclick="showSpies()">Ukáž špiónov</button>
+
+<button id="restartBtn" style="display:none" onclick="resetGame()">🔁 Nová hra</button>
+
+<h2 id="spyResult"></h2>
+
+</div>
+
+</div>
+
+<script>
+
+const data = {
+"Mestá":["Bratislava","Praha","Paríž","Londýn","Rím","Tokio","New York","Madrid","Berlín","Viedeň"],
+"Krajiny":["Slovensko","Česko","Nemecko","Francúzsko","Taliansko","Japonsko","USA","Kanada","Brazília","Egypt"],
+"Zvieratá":["Lev","Tiger","Slon","Žirafa","Medveď","Líška","Zajac","Opica","Kôň","Vlko"],
+"Povolania":["Doktor","Učiteľ","Policajt","Hasič","Pilot","Kuchár","Programátor","Mechanik","Zubár","Farmár"],
+"Športy":["Futbal","Hokej","Tenis","Basketbal","Volejbal","Plávanie","Lyžovanie","Box","Judo","Karate"],
+"Školské predmety":["Matematika","Fyzika","Chémia","Biológia","Dejepis","Geografia","Informatika","Hudobná","Telesná","Angličtina"],
+"Jedlá":["Pizza","Hamburger","Sushi","Kebab","Polievka","Šalát","Rezeň","Ryža","Torta","Pasta"],
+"Nápoje":["Voda","Cola","Káva","Čaj","Džús","Pivo","Víno","Smoothie","Tonic","Fanta"],
+"Dopravné prostriedky":["Auto","Bicykel","Motorka","Autobus","Vlak","Lietadlo","Loď","Metro","Taxi","Helikoptéra"],
+"Predmety v domácnosti":["Stôl","Stolička","Posteľ","TV","Chladnička","Lampa","Zrkadlo","Rúra","Práčka","Sofa"],
+"Značky aplikácií":["Instagram","TikTok","Facebook","YouTube","WhatsApp","Spotify","Discord","Snapchat","Netflix","Reddit"],
+"Značky áut":["BMW","Audi","Mercedes","Tesla","Toyota","Honda","Ford","Kia","Volvo","VW"],
+"Superhrdinovia":["Spider-Man","Batman","Superman","Iron Man","Hulk","Thor","Flash","Aquaman","Deadpool","Wonder Woman"],
+"Biblické postavy":["Mojžiš","Ježiš","Mária","Noe","Abrahám","Dávid","Šalamún","Pavol","Adam","Eva"],
+"Biblické miesta":["Eden","Jeruzalem","Betlehem","Nazaret","Egypt","Sinaj","Babylon","Galilea","Jericho","Sion"],
+"Knihy Biblie":["Genesis","Exodus","Žalmy","Príslovia","Izaiáš","Daniel","Matúš","Marek","Lukáš","Ján"],
+"Zázraky v Biblii":["Rozdelenie mora","Premena vody","Chodenie po vode","Nasýtenie 5000","Vzkriesenie Lazára","Manna","Búrka utíšená","Jericho padlo","Oheň z neba","Uzdravenia"],
+"Biblické predmety":["Archa","Desať prikázaní","Kalich","Oltár","Kadidlo","Kniha života","Truhlica","Manna","Svietnik","Koruna"]
+};
+
+let players=[], roles=[], spyIndexes=[], current=0;
+let secretWord="", hold, progress=0;
+
+const word=document.getElementById("word");
+const cover=document.getElementById("cover");
+const bar=document.getElementById("bar");
+
+function startGame(){
+
+let count=parseInt(document.getElementById("count").value);
+let spyCount=parseInt(document.getElementById("spies").value);
+
+players=document.getElementById("names").value
+.split(",")
+.map(n=>n.trim())
+.slice(0,count);
+
+let cats=[...document.getElementById("cats").selectedOptions].map(o=>o.value);
+if(cats.length===0) return alert("Vyber kategórie");
+
+let pool=[];
+cats.forEach(c=>pool=pool.concat(data[c]));
+
+secretWord=pool[Math.floor(Math.random()*pool.length)];
+
+roles=[];
+for(let i=0;i<count;i++) roles.push(secretWord);
+
+// SPIES
+spyIndexes=[];
+while(spyIndexes.length<spyCount){
+let r=Math.floor(Math.random()*count);
+if(!spyIndexes.includes(r)) spyIndexes.push(r);
+}
+
+spyIndexes.forEach(i=>{
+roles[i]="🕵️ ŠPIÓN";
+});
+
+current=0;
+
+document.getElementById("setup").style.display="none";
+document.getElementById("game").style.display="block";
+
+showPlayer();
+}
+
+function showPlayer(){
+document.getElementById("title").innerText="Začína: "+players[current];
+word.innerText=roles[current];
+
+cover.style.opacity=1;
+bar.style.width="0%";
+
+document.getElementById("nextBtn").style.display="none";
+document.getElementById("revealBtn").style.display="none";
+document.getElementById("restartBtn").style.display="none";
+document.getElementById("spyResult").innerText="";
+}
+
+function startHold(){
+progress=0;
+
+hold=setInterval(()=>{
+progress+=5;
+bar.style.width=progress+"%";
+
+if(progress>=100){
+clearInterval(hold);
+cover.style.opacity=0;
+document.getElementById("nextBtn").style.display="inline-block";
+}
+},35);
+}
+
+function endHold(){
+if(progress<100){
+clearInterval(hold);
+progress=0;
+bar.style.width="0%";
+}
+}
+
+cover.addEventListener("mousedown",startHold);
+cover.addEventListener("touchstart",startHold);
+cover.addEventListener("mouseup",endHold);
+cover.addEventListener("mouseleave",endHold);
+cover.addEventListener("touchend",endHold);
+
+function nextPlayer(){
+current++;
+if(current>=players.length){
+document.getElementById("title").innerText="Koniec hry!";
+document.getElementById("word").innerText="";
+document.getElementById("cover").style.display="none";
+document.getElementById("nextBtn").style.display="none";
+document.getElementById("revealBtn").style.display="inline-block";
+document.getElementById("restartBtn").style.display="inline-block";
+return;
+}
+showPlayer();
+}
+
+function showSpies(){
+let spies = spyIndexes.map(i => players[i]);
+document.getElementById("spyResult").innerText =
+"🕵️ Špióni boli: " + spies.join(", ");
+document.getElementById("restartBtn").style.display="inline-block";
+}
+
+function resetGame(){
+
+players=[]; roles=[]; spyIndexes=[]; current=0;
+secretWord=""; progress=0;
+clearInterval(hold);
+
+document.getElementById("setup").style.display="block";
+document.getElementById("game").style.display="none";
+
+cover.style.opacity=1;
+cover.style.display="flex";
+
+bar.style.width="0%";
+document.getElementById("spyResult").innerText="";
+}
+
+</script>
+
+</body>
+</html>
