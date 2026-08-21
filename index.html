@@ -6,82 +6,330 @@
 <title>Kto je špión? 🕵️</title>
 
 <style>
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    font-family:Arial;
-    background:linear-gradient(135deg,#0f172a,#1e293b);
+    min-height:100vh;
+    font-family:Arial,sans-serif;
     color:white;
+
+    background:
+        radial-gradient(circle at 50% -10%,#304b91,transparent 45%),
+        linear-gradient(135deg,#070b16,#111827,#172554);
+
     display:flex;
     justify-content:center;
     align-items:center;
-    min-height:100vh;
+    padding:20px;
 }
 
 .container{
-    width:95%;
-    max-width:500px;
+    width:100%;
+    max-width:540px;
+}
+
+.setup-card,
+.game-card{
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:28px;
+    padding:25px;
+    box-shadow:0 25px 70px rgba(0,0,0,.45);
+    backdrop-filter:blur(12px);
+}
+
+h1{
+    text-align:center;
+    font-size:38px;
+    margin:5px 0 8px;
+}
+
+h2{
     text-align:center;
 }
 
-h1{ margin-bottom:10px; }
+.subtitle{
+    text-align:center;
+    color:#94a3b8;
+    margin-bottom:25px;
+}
 
-input, select, button, textarea{
-    padding:12px;
-    margin:5px;
-    border:none;
-    border-radius:10px;
-    font-size:16px;
+label.title-label{
+    display:block;
+    margin:15px 0 7px;
+    color:#cbd5e1;
+    font-weight:bold;
+}
+
+.number-row{
+    display:flex;
+    gap:12px;
+}
+
+.number-row>div{
+    flex:1;
+}
+
+input,
+textarea{
+    width:100%;
+    border:0;
+    outline:0;
+    border-radius:13px;
+    padding:14px;
+    font-size:17px;
+    background:#f8fafc;
+    color:#0f172a;
+}
+
+textarea{
+    min-height:90px;
+    resize:vertical;
+}
+
+.categories{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    max-height:310px;
+    overflow-y:auto;
+    padding:3px;
+}
+
+.category{
+    margin:0 !important;
+    padding:12px 8px;
+    border-radius:12px;
+    background:#1e293b;
+    border:1px solid #334155;
+    text-align:center;
+    cursor:pointer;
+    user-select:none;
+    transition:.2s;
+}
+
+.category:hover{
+    background:#26364e;
+}
+
+.category.selected{
+    background:#2563eb;
+    border-color:#60a5fa;
+    box-shadow:0 0 15px rgba(37,99,235,.35);
+}
+
+.category input{
+    display:none;
 }
 
 button{
-    background:#3b82f6;
+    width:100%;
+    border:0;
+    border-radius:14px;
+    padding:15px 20px;
+    margin-top:10px;
+    font-size:17px;
+    font-weight:bold;
     color:white;
     cursor:pointer;
+
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+
+    transition:.2s;
 }
 
-button:hover{ transform:scale(1.05); }
+button:hover{
+    transform:translateY(-2px);
+}
+
+button:active{
+    transform:scale(.98);
+}
+
+.start-button{
+    margin-top:22px;
+    font-size:19px;
+}
+
+.player-number{
+    text-align:center;
+    color:#60a5fa;
+    font-weight:bold;
+}
+
+.instruction{
+    text-align:center;
+    color:#94a3b8;
+    font-size:14px;
+}
 
 .card{
-    margin:20px auto;
-    width:320px;
-    height:220px;
-    border-radius:20px;
-    background:white;
-    color:black;
+    position:relative;
+    width:100%;
+    max-width:370px;
+    height:245px;
+    margin:25px auto 18px;
+
+    border-radius:27px;
+    overflow:hidden;
+
+    background:#fff;
+    color:#0f172a;
+
     display:flex;
     justify-content:center;
     align-items:center;
+
+    box-shadow:0 25px 55px rgba(0,0,0,.5);
+}
+
+#word{
+    width:100%;
+    padding:20px;
+    text-align:center;
     font-size:34px;
-    font-weight:bold;
-    position:relative;
-    overflow:hidden;
+    font-weight:800;
 }
 
 #cover{
     position:absolute;
     inset:0;
-    background:linear-gradient(135deg,#2563eb,#1d4ed8);
-    color:white;
+
     display:flex;
-    flex-direction:column;
     justify-content:center;
     align-items:center;
+    flex-direction:column;
+
+    background:
+        radial-gradient(circle at 50% 30%,#4f7cf7,transparent 35%),
+        linear-gradient(135deg,#1d4ed8,#3730a3);
+
+    color:white;
+
+    font-size:27px;
+    font-weight:bold;
+
     user-select:none;
+    touch-action:none;
+
+    transition:opacity .15s;
+}
+
+.cover-icon{
+    font-size:55px;
+    margin-bottom:8px;
+}
+
+.cover-small{
+    margin-top:8px;
+    font-size:14px;
+    opacity:.75;
 }
 
 #progress{
-    width:320px;
-    height:10px;
-    background:#334155;
-    border-radius:10px;
+    width:100%;
+    max-width:370px;
+    height:9px;
     margin:auto;
+
+    background:#334155;
+    border-radius:20px;
     overflow:hidden;
 }
 
 #bar{
     width:0%;
     height:100%;
-    background:#22c55e;
+
+    background:linear-gradient(
+        90deg,
+        #22c55e,
+        #86efac
+    );
+}
+
+.hidden{
+    display:none !important;
+}
+
+.spy-content{
+    width:100%;
+    padding:12px;
+}
+
+.spy-icon{
+    font-size:48px;
+}
+
+.spy-title{
+    font-size:27px;
+    font-weight:900;
+    color:#dc2626;
+    margin-bottom:12px;
+}
+
+.hint-box{
+    background:#fff7ed;
+    color:#7c2d12;
+    border-radius:15px;
+    padding:14px;
+    font-size:17px;
+    line-height:1.4;
+}
+
+.hint-label{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    opacity:.7;
+}
+
+.end-icon{
+    font-size:70px;
+    text-align:center;
+}
+
+.result{
+    margin-top:20px;
+}
+
+.result-box{
+    background:#0f172a;
+    border:1px solid #334155;
+    border-radius:16px;
+    padding:18px;
+    line-height:1.7;
+}
+
+.new-game{
+    background:linear-gradient(135deg,#16a34a,#15803d);
+}
+
+.reveal{
+    background:linear-gradient(135deg,#dc2626,#991b1b);
+}
+
+@media(max-width:430px){
+
+    h1{
+        font-size:32px;
+    }
+
+    .categories{
+        grid-template-columns:1fr;
+    }
+
+    .card{
+        height:225px;
+    }
+
+    #word{
+        font-size:30px;
+    }
+
 }
 </style>
 </head>
@@ -90,225 +338,1325 @@ button:hover{ transform:scale(1.05); }
 
 <div class="container">
 
-<!-- SETUP -->
+<!-- ============================= -->
+<!-- NASTAVENIE -->
+<!-- ============================= -->
+
 <div id="setup">
+
+<div class="setup-card">
 
 <h1>🕵️ Kto je špión?</h1>
 
-<p>Počet hráčov</p>
-<input type="number" id="count" min="3" max="20" value="5">
+<p class="subtitle">
+Jeden alebo viac hráčov nepozná tajné slovo.
+</p>
 
-<p>Počet špiónov</p>
-<input type="number" id="spies" min="1" max="10" value="1">
 
-<h3>Meny hráčov</h3>
-<textarea id="names">Peter, Jano, Marek, Tomáš, Luka</textarea>
+<div class="number-row">
 
-<h3>Kategórie</h3>
-<select id="cats" multiple size="8">
-<option>Mestá</option>
-<option>Krajiny</option>
-<option>Zvieratá</option>
-<option>Povolania</option>
-<option>Športy</option>
-<option>Školské predmety</option>
-<option>Jedlá</option>
-<option>Nápoje</option>
-<option>Dopravné prostriedky</option>
-<option>Predmety v domácnosti</option>
-<option>Značky aplikácií</option>
-<option>Značky áut</option>
-<option>Superhrdinovia</option>
-<option>Biblické postavy</option>
-<option>Biblické miesta</option>
-<option>Knihy Biblie</option>
-<option>Zázraky v Biblii</option>
-<option>Biblické predmety</option>
-</select>
+<div>
 
-<br>
-<button onclick="startGame()">Začať hru</button>
+<label class="title-label">
+👥 Počet hráčov
+</label>
+
+<input
+    type="number"
+    id="count"
+    min="3"
+    max="30"
+    value="6"
+>
 
 </div>
 
-<!-- GAME -->
-<div id="game" style="display:none">
+
+<div>
+
+<label class="title-label">
+🕵️ Počet špiónov
+</label>
+
+<input
+    type="number"
+    id="spies"
+    min="1"
+    max="29"
+    value="1"
+>
+
+</div>
+
+</div>
+
+
+<label class="title-label">
+👤 Mená hráčov
+</label>
+
+<textarea id="names">Peter, Jano, Marek, Tomáš, Luka, Adam</textarea>
+
+<p class="subtitle">
+Mená oddeľ čiarkou.
+</p>
+
+
+<label class="title-label">
+📚 Kategórie
+</label>
+
+<div
+    class="categories"
+    id="categories"
+></div>
+
+
+<button
+    class="start-button"
+    onclick="startGame()"
+>
+🎮 Začať hru
+</button>
+
+</div>
+
+</div>
+
+
+<!-- ============================= -->
+<!-- HRA -->
+<!-- ============================= -->
+
+<div
+    id="game"
+    class="hidden"
+>
+
+<div class="game-card">
+
+<div
+    class="player-number"
+    id="playerNumber"
+></div>
 
 <h2 id="title"></h2>
 
+<p class="instruction">
+Podrž kartu 0,7 sekundy
+</p>
+
+
 <div class="card">
+
 <div id="word"></div>
 
+
 <div id="cover">
-👆 Podrž 0.7s
+
+<div class="cover-icon">
+👆
 </div>
+
+Podrž
+
+<div class="cover-small">
+0,7 sekundy
 </div>
+
+</div>
+
+</div>
+
 
 <div id="progress">
+
 <div id="bar"></div>
-</div>
-
-<br>
-
-<button id="nextBtn" style="display:none" onclick="nextPlayer()">Ďalší hráč</button>
-
-<button id="revealBtn" style="display:none" onclick="showSpies()">Ukáž špiónov</button>
-
-<button id="restartBtn" style="display:none" onclick="resetGame()">🔁 Nová hra</button>
-
-<h2 id="spyResult"></h2>
 
 </div>
 
+
+<button
+    id="nextBtn"
+    class="hidden"
+    onclick="nextPlayer()"
+>
+➡️ Ďalší hráč
+</button>
+
+
+<button
+    id="revealBtn"
+    class="hidden reveal"
+    onclick="showSpies()"
+>
+🕵️ Ukázať špiónov
+</button>
+
+
+<button
+    id="restartBtn"
+    class="hidden new-game"
+    onclick="resetGame()"
+>
+🔄 Začať novú hru
+</button>
+
+
+<div
+    id="spyResult"
+    class="result"
+></div>
+
 </div>
+
+</div>
+
+</div>
+
 
 <script>
 
+/* =====================================================
+   SLOVÁ
+===================================================== */
+
 const data = {
-"Mestá":["Bratislava","Praha","Paríž","Londýn","Rím","Tokio","New York","Madrid","Berlín","Viedeň"],
-"Krajiny":["Slovensko","Česko","Nemecko","Francúzsko","Taliansko","Japonsko","USA","Kanada","Brazília","Egypt"],
-"Zvieratá":["Lev","Tiger","Slon","Žirafa","Medveď","Líška","Zajac","Opica","Kôň","Vlko"],
-"Povolania":["Doktor","Učiteľ","Policajt","Hasič","Pilot","Kuchár","Programátor","Mechanik","Zubár","Farmár"],
-"Športy":["Futbal","Hokej","Tenis","Basketbal","Volejbal","Plávanie","Lyžovanie","Box","Judo","Karate"],
-"Školské predmety":["Matematika","Fyzika","Chémia","Biológia","Dejepis","Geografia","Informatika","Hudobná","Telesná","Angličtina"],
-"Jedlá":["Pizza","Hamburger","Sushi","Kebab","Polievka","Šalát","Rezeň","Ryža","Torta","Pasta"],
-"Nápoje":["Voda","Cola","Káva","Čaj","Džús","Pivo","Víno","Smoothie","Tonic","Fanta"],
-"Dopravné prostriedky":["Auto","Bicykel","Motorka","Autobus","Vlak","Lietadlo","Loď","Metro","Taxi","Helikoptéra"],
-"Predmety v domácnosti":["Stôl","Stolička","Posteľ","TV","Chladnička","Lampa","Zrkadlo","Rúra","Práčka","Sofa"],
-"Značky aplikácií":["Instagram","TikTok","Facebook","YouTube","WhatsApp","Spotify","Discord","Snapchat","Netflix","Reddit"],
-"Značky áut":["BMW","Audi","Mercedes","Tesla","Toyota","Honda","Ford","Kia","Volvo","VW"],
-"Superhrdinovia":["Spider-Man","Batman","Superman","Iron Man","Hulk","Thor","Flash","Aquaman","Deadpool","Wonder Woman"],
-"Biblické postavy":["Mojžiš","Ježiš","Mária","Noe","Abrahám","Dávid","Šalamún","Pavol","Adam","Eva"],
-"Biblické miesta":["Eden","Jeruzalem","Betlehem","Nazaret","Egypt","Sinaj","Babylon","Galilea","Jericho","Sion"],
-"Knihy Biblie":["Genesis","Exodus","Žalmy","Príslovia","Izaiáš","Daniel","Matúš","Marek","Lukáš","Ján"],
-"Zázraky v Biblii":["Rozdelenie mora","Premena vody","Chodenie po vode","Nasýtenie 5000","Vzkriesenie Lazára","Manna","Búrka utíšená","Jericho padlo","Oheň z neba","Uzdravenia"],
-"Biblické predmety":["Archa","Desať prikázaní","Kalich","Oltár","Kadidlo","Kniha života","Truhlica","Manna","Svietnik","Koruna"]
+
+"Mestá":[
+"Bratislava","Praha","Paríž","Londýn","Rím",
+"Viedeň","Berlín","Madrid","Tokio","New York",
+"Budapešť","Varšava","Lisabon","Atény","Moskva",
+"Oslo","Kodaň","Dublin","Toronto","Sydney"
+],
+
+"Krajiny":[
+"Slovensko","Česko","Nemecko","Francúzsko","Taliansko",
+"Španielsko","Japonsko","USA","Kanada","Brazília",
+"Mexiko","Egypt","Grécko","Turecko","Poľsko",
+"India","Čína","Austrália","Švédsko","Nórsko"
+],
+
+"Zvieratá":[
+"Lev","Tiger","Slon","Žirafa","Medveď",
+"Vlko","Líška","Zajac","Opica","Kôň",
+"Delfín","Žralok","Orol","Sova","Panda",
+"Koala","Krokodíl","Had","Gorila","Tučniak"
+],
+
+"Povolania":[
+"Doktor","Učiteľ","Policajt","Hasič","Pilot",
+"Kuchár","Programátor","Mechanik","Zubár","Farmár",
+"Herec","Spevák","Kaderník","Elektrikár","Vojak",
+"Novinár","Architekt","Veterinár","Právnik","Stavbár"
+],
+
+"Športy":[
+"Futbal","Hokej","Tenis","Basketbal","Volejbal",
+"Plávanie","Lyžovanie","Box","Judo","Karate",
+"Cyklistika","Beh","Golf","Baseball","Ragby",
+"Surfovanie","Šach","Stolný tenis","Formula 1","Atletika"
+],
+
+"Školské predmety":[
+"Matematika","Slovenčina","Fyzika","Chémia",
+"Biológia","Dejepis","Geografia","Informatika",
+"Hudobná","Výtvarná","Telesná","Etika",
+"Náboženstvo","Angličtina","Nemčina","Francúzština",
+"Španielčina","Literatúra","Ekonomika","Logika"
+],
+
+"Jedlá":[
+"Pizza","Hamburger","Sushi","Kebab","Polievka",
+"Šalát","Rezeň","Ryža","Torta","Pasta",
+"Palacinky","Hot dog","Guláš","Lasagne","Špagety",
+"Sendvič","Nuggety","Risotto","Zemiaky","Koláč"
+],
+
+"Nápoje":[
+"Voda","Cola","Káva","Čaj","Džús",
+"Pivo","Víno","Smoothie","Tonic","Fanta",
+"Sprite","Limonáda","Milkshake","Kakao","Mlieko",
+"Espresso","Cappuccino","Minerálka","Sirup","Ľadový čaj"
+],
+
+"Dopravné prostriedky":[
+"Auto","Bicykel","Motorka","Autobus","Vlak",
+"Lietadlo","Loď","Metro","Taxi","Helikoptéra",
+"Skúter","Kamión","Traktor","Ponorka","Električka",
+"Lanovka","Kolobežka","Balón","Limuzína","Segway"
+],
+
+"Predmety v domácnosti":[
+"Stôl","Stolička","Posteľ","TV","Chladnička",
+"Lampa","Zrkadlo","Rúra","Práčka","Sofa",
+"Záclona","Koberec","Dvere","Okno","Hodiny",
+"Váza","Pohár","Tanier","Skriňa","Vankúš"
+],
+
+"Značky aplikácií":[
+"Instagram","TikTok","Facebook","YouTube","WhatsApp",
+"Spotify","Discord","Snapchat","Netflix","Reddit",
+"Telegram","Pinterest","Twitch","Zoom","Gmail",
+"Google Maps","Google Drive","Messenger","Threads","Google"
+],
+
+"Značky áut":[
+"BMW","Audi","Mercedes","Tesla","Toyota",
+"Honda","Ford","Kia","Volvo","Volkswagen",
+"Škoda","Hyundai","Nissan","Porsche","Ferrari",
+"Lamborghini","Mazda","Opel","Peugeot","Jaguar"
+],
+
+"Superhrdinovia":[
+"Spider-Man","Batman","Superman","Iron Man","Hulk",
+"Thor","Flash","Aquaman","Deadpool","Wonder Woman",
+"Captain America","Black Panther","Doctor Strange",
+"Wolverine","Ant-Man","Hawkeye","Shazam",
+"Green Lantern","Vision","Scarlet Witch"
+],
+
+"Biblické postavy":[
+"Mojžiš","Ježiš","Mária","Noe","Abrahám",
+"Dávid","Šalamún","Pavol","Adam","Eva",
+"Peter","Jozef","Jakub","Izák","Eliáš",
+"Jób","Daniel","Izaiáš","Štefan","Mária Magdaléna"
+],
+
+"Biblické miesta":[
+"Eden","Jeruzalem","Betlehem","Nazaret","Egypt",
+"Sinaj","Babylon","Galilea","Jericho","Sion",
+"Jordán","Golgota","Getsemany","Kanaán","Damask",
+"Samária","Gomora","Sodoma","Horeb","Chrám"
+],
+
+"Knihy Biblie":[
+"Genesis","Exodus","Levitikus","Numeri",
+"Deuteronómium","Žalmy","Príslovia","Izaiáš",
+"Jeremiáš","Ezechiel","Daniel","Matúš","Marek",
+"Lukáš","Ján","Skutky","Zjavenie","Rút","Jób","Kazateľ"
+],
+
+"Zázraky v Biblii":[
+"Rozdelenie mora",
+"Premena vody na víno",
+"Nasýtenie 5000",
+"Chodenie po vode",
+"Vzkriesenie Lazára",
+"Uzdravenie slepého",
+"Uzdravenie chromého",
+"Manna z neba",
+"Zničenie Jericha",
+"Oheň z neba",
+"Upokojenie búrky",
+"Vzkriesenie Ježiša",
+"Veľký úlovok rýb",
+"Vyhnanie démonov",
+"Uzdravenie malomocných",
+"Zastavenie slnka",
+"Premena palice na hada",
+"Hovoriaci osol",
+"Uzdravenie ochrnutého",
+"Ryby v sieti"
+],
+
+"Biblické predmety":[
+"Archa zmluvy",
+"Desať prikázaní",
+"Kalich",
+"Oltár",
+"Kadidlo",
+"Koruna",
+"Truhlica",
+"Manna",
+"Svietnik",
+"Meč",
+"Chlieb",
+"Kamenné dosky",
+"Prút Mojžiša",
+"Zlaté teľa",
+"Olej",
+"Davidova harfa",
+"Kniha života",
+"Chrámové nádoby",
+"Plášť proroka",
+"Zvončeky"
+]
+
 };
 
-let players=[], roles=[], spyIndexes=[], current=0;
-let secretWord="", hold, progress=0;
 
-const word=document.getElementById("word");
-const cover=document.getElementById("cover");
-const bar=document.getElementById("bar");
+/* =====================================================
+   ŠPECIÁLNE NÁPOVEDY PRE KAŽDÉ SLOVO
+===================================================== */
+
+const hints = {
+
+    // MESTÁ
+    "Bratislava":"Riečna metropola",
+    "Praha":"Kamenné veže",
+    "Paríž":"Romantický večer",
+    "Londýn":"Kráľovské hodiny",
+    "Rím":"Staré ruiny",
+    "Viedeň":"Elegantné kávy",
+    "Berlín":"Rozdelené mesto",
+    "Madrid":"Horúce námestie",
+    "Tokio":"Neónové ulice",
+    "New York":"Obrovské mrakodrapy",
+
+    // KRAJINY
+    "Slovensko":"Horské srdce",
+    "Česko":"Zlaté mesto",
+    "Nemecko":"Presné stroje",
+    "Francúzsko":"Módny večer",
+    "Taliansko":"Stredomorská chuť",
+    "Španielsko":"Horúci tanec",
+    "Japonsko":"Východ slnka",
+    "USA":"Veľké sny",
+    "Kanada":"Zimná krajina",
+    "Brazília":"Zelená džungľa",
+
+    // ZVIERATÁ
+    "Lev":"Zlatá hriva",
+    "Tiger":"Tiché pruhy",
+    "Slon":"Obrovské kroky",
+    "Žirafa":"Vysoký pohľad",
+    "Medveď":"Dlhý spánok",
+    "Vlko":"Nočné zavýjanie",
+    "Líška":"Ryšavý lovec",
+    "Zajac":"Rýchly útek",
+    "Opica":"Šikovné ruky",
+    "Kôň":"Voľný cval",
+
+    // POVOLANIA
+    "Doktor":"Biely plášť",
+    "Učiteľ":"Plná tabuľa",
+    "Policajt":"Modrá uniforma",
+    "Hasič":"Červené auto",
+    "Pilot":"Vysoko nad",
+    "Kuchár":"Horúca panvica",
+    "Programátor":"Tichá klávesnica",
+    "Mechanik":"Mastné ruky",
+    "Zubár":"Ostré nástroje",
+    "Farmár":"Ranné pole",
+
+    // ŠPORTY
+    "Futbal":"Zelený trávnik",
+    "Hokej":"Zimný zápas",
+    "Tenis":"Žltá loptička",
+    "Basketbal":"Vysoký kôš",
+    "Volejbal":"Nad sieťou",
+    "Plávanie":"Mokrý štart",
+    "Lyžovanie":"Biely svah",
+    "Box":"Dve päste",
+    "Judo":"Tichý zápas",
+    "Karate":"Farebný pás",
+
+    // ŠKOLA
+    "Matematika":"Číselný svet",
+    "Slovenčina":"Ťažké diktáty",
+    "Fyzika":"Neviditeľné sily",
+    "Chémia":"Farebné skúmavky",
+    "Biológia":"Život pod",
+    "Dejepis":"Dávne príbehy",
+    "Geografia":"Cesty sveta",
+    "Informatika":"Digitálny svet",
+    "Hudobná":"Rytmické tóny",
+    "Telesná":"Povinný pohyb",
+
+    // JEDLÁ
+    "Pizza":"Kruhový večer",
+    "Hamburger":"Rýchly obed",
+    "Sushi":"Malé rolky",
+    "Kebab":"Nočná zastávka",
+    "Polievka":"Teplá miska",
+    "Šalát":"Chrumkavá miska",
+    "Rezeň":"Nedeľný obed",
+    "Ryža":"Malé zrnká",
+    "Torta":"Sladká oslava",
+    "Pasta":"Dlhé vlákna",
+
+    // NÁPOJE
+    "Voda":"Každodenná potreba",
+    "Cola":"Čierne bublinky",
+    "Káva":"Horká pauza",
+    "Čaj":"Teplý hrnček",
+    "Džús":"Ranný pohár",
+    "Pivo":"Zlaté bublinky",
+    "Víno":"Večerný pohár",
+    "Smoothie":"Husté ovocie",
+    "Tonic":"Horké bublinky",
+    "Fanta":"Oranžové bublinky",
+
+    // DOPRAVA
+    "Auto":"Dlhá cesta",
+    "Bicykel":"Dve pedále",
+    "Motorka":"Hlasný motor",
+    "Autobus":"Plná zastávka",
+    "Vlak":"Dlhá súprava",
+    "Lietadlo":"Dlhý let",
+    "Loď":"Šíre vody",
+    "Metro":"Tajné tunely",
+    "Taxi":"Žltá jazda",
+    "Helikoptéra":"Točiace vrtule",
+
+    // DOMÁCNOSŤ
+    "Stôl":"Štyri nohy",
+    "Stolička":"Krátky oddych",
+    "Posteľ":"Dlhá noc",
+    "TV":"Večerný program",
+    "Chladnička":"Studený box",
+    "Lampa":"Malé slnko",
+    "Zrkadlo":"Druhý človek",
+    "Rúra":"Horúca kuchyňa",
+    "Práčka":"Točiace oblečenie",
+    "Sofa":"Veľký oddych",
+
+    // APLIKÁCIE
+    "Instagram":"Dokonalé fotografie",
+    "TikTok":"Nekonečný prst",
+    "Facebook":"Staré kontakty",
+    "YouTube":"Červené tlačidlo",
+    "WhatsApp":"Zelené správy",
+    "Spotify":"Hudba všade",
+    "Discord":"Herné večery",
+    "Snapchat":"Miznúce obrázky",
+    "Netflix":"Dlhý večer",
+    "Reddit":"Tajné komunity",
+
+    // AUTÁ
+    "BMW":"Modro biela",
+    "Audi":"Štyri kruhy",
+    "Mercedes":"Tri smery",
+    "Tesla":"Tichá jazda",
+    "Toyota":"Spoľahlivá cesta",
+    "Honda":"Dve kategórie",
+    "Ford":"Modrý ovál",
+    "Kia":"Nový dizajn",
+    "Volvo":"Švédska pevnosť",
+    "Volkswagen":"Ľudové vozidlo",
+
+    // SUPERHRDINOVIA
+    "Spider-Man":"Mestské strechy",
+    "Batman":"Temné mesto",
+    "Superman":"Červený plášť",
+    "Iron Man":"Kovové srdce",
+    "Hulk":"Veľký hnev",
+    "Thor":"Bleskový boh",
+    "Flash":"Červená čiara",
+    "Aquaman":"Podvodný kráľ",
+    "Deadpool":"Červený samotár",
+    "Wonder Woman":"Zlaté laso",
+
+    // BIBLICKÉ POSTAVY
+    "Mojžiš":"Kamenné dosky",
+    "Ježiš":"Prázdny hrob",
+    "Mária":"Tichá matka",
+    "Noe":"Dlhý dážď",
+    "Abrahám":"Veľká skúška",
+    "Dávid":"Malý bojovník",
+    "Šalamún":"Múdra odpoveď",
+    "Pavol":"Dlhé cesty",
+    "Adam":"Prvá záhrada",
+    "Eva":"Zakázané ovocie",
+
+    // BIBLICKÉ MIESTA
+    "Eden":"Zakázaná záhrada",
+    "Jeruzalem":"Sväté mesto",
+    "Betlehem":"Malé mesto",
+    "Nazaret":"Tiché mesto",
+    "Egypt":"Veľká rieka",
+    "Sinaj":"Horiaca hora",
+    "Babylon":"Staré impérium",
+    "Galilea":"Veľké jazero",
+    "Jericho":"Padajúce kamene",
+    "Sion":"Svätý vrch",
+
+    // KNIHY BIBLIE
+    "Genesis":"Prvý príbeh",
+    "Exodus":"Dlhá cesta",
+    "Žalmy":"Mnoho piesní",
+    "Príslovia":"Múdre rady",
+    "Izaiáš":"Staré proroctvá",
+    "Daniel":"Nočná jama",
+    "Matúš":"Kráľovský rod",
+    "Marek":"Rýchly príbeh",
+    "Lukáš":"Presný príbeh",
+    "Ján":"Slovo života",
+
+    // ZÁZRAKY
+    "Rozdelenie mora":"Suchá cesta",
+    "Premena vody na víno":"Svadobná hostina",
+    "Nasýtenie 5000":"Malá zásoba",
+    "Chodenie po vode":"Rozbúrené vlny",
+    "Vzkriesenie Lazára":"Štvrtý deň",
+    "Uzdravenie slepého":"Nový pohľad",
+    "Uzdravenie chromého":"Vstaň hore",
+    "Manna z neba":"Ranné zrná",
+    "Zničenie Jericha":"Padajúce hradby",
+    "Oheň z neba":"Veľký plameň",
+    "Upokojenie búrky":"Tiché more",
+    "Vzkriesenie Ježiša":"Prázdny hrob",
+    "Veľký úlovok rýb":"Prázdne siete",
+    "Vyhnanie démonov":"Temní duchovia",
+    "Uzdravenie malomocných":"Desať mužov",
+    "Zastavenie slnka":"Dlhý deň",
+    "Premena palice na hada":"Živá palica",
+    "Hovoriaci osol":"Zvláštne zviera",
+    "Uzdravenie ochrnutého":"Nová chôdza",
+    "Ryby v sieti":"Plná sieť",
+
+    // BIBLICKÉ PREDMETY
+    "Archa zmluvy":"Svätá schránka",
+    "Desať prikázaní":"Kamenné zákony",
+    "Kalich":"Večerný pohár",
+    "Oltár":"Obetné miesto",
+    "Kadidlo":"Voňavý dym",
+    "Koruna":"Kráľovská hlava",
+    "Truhlica":"Uzavretá schránka",
+    "Manna":"Zvláštne jedlo",
+    "Svietnik":"Sedem svetiel",
+    "Meč":"Ostrá zbraň",
+    "Chlieb":"Každodenný pokrm",
+    "Kamenné dosky":"Mojžišove zákony",
+    "Prút Mojžiša":"Zázračná palica",
+    "Zlaté teľa":"Zakázaná socha",
+    "Olej":"Vzácna tekutina",
+    "Davidova harfa":"Kráľovská hudba",
+    "Kniha života":"Večná evidencia",
+    "Chrámové nádoby":"Posvätné nádoby",
+    "Plášť proroka":"Prorocký odev",
+    "Zvončeky":"Malý zvuk"
+};
+
+
+/* =====================================================
+   PREMENNÉ
+===================================================== */
+
+let players = [];
+let roles = [];
+let spyIndexes = [];
+
+let current = 0;
+
+let secretWord = "";
+let secretCategory = "";
+
+let holdTimer = null;
+let holdStartTime = 0;
+
+const HOLD_TIME = 700;
+
+const word = document.getElementById("word");
+const cover = document.getElementById("cover");
+const bar = document.getElementById("bar");
+
+
+/* =====================================================
+   KATEGÓRIE
+===================================================== */
+
+function createCategories(){
+
+    const container =
+        document.getElementById("categories");
+
+    Object.keys(data).forEach(category => {
+
+        const div =
+            document.createElement("div");
+
+        div.className = "category";
+
+        div.innerHTML = `
+            <input type="checkbox" value="${category}">
+            ${category}
+        `;
+
+        div.addEventListener("click",() => {
+
+            const checkbox =
+                div.querySelector("input");
+
+            checkbox.checked =
+                !checkbox.checked;
+
+            div.classList.toggle(
+                "selected",
+                checkbox.checked
+            );
+
+        });
+
+        container.appendChild(div);
+
+    });
+
+}
+
+createCategories();
+
+
+/* =====================================================
+   SPUSTENIE HRY
+===================================================== */
 
 function startGame(){
 
-let count=parseInt(document.getElementById("count").value);
-let spyCount=parseInt(document.getElementById("spies").value);
+    const count =
+        parseInt(
+            document.getElementById("count").value
+        );
 
-players=document.getElementById("names").value
-.split(",")
-.map(n=>n.trim())
-.slice(0,count);
+    const spyCount =
+        parseInt(
+            document.getElementById("spies").value
+        );
 
-let cats=[...document.getElementById("cats").selectedOptions].map(o=>o.value);
-if(cats.length===0) return alert("Vyber kategórie");
 
-let pool=[];
-cats.forEach(c=>pool=pool.concat(data[c]));
+    if(count < 3){
 
-secretWord=pool[Math.floor(Math.random()*pool.length)];
+        alert(
+            "Hra potrebuje aspoň 3 hráčov."
+        );
 
-roles=[];
-for(let i=0;i<count;i++) roles.push(secretWord);
+        return;
 
-// SPIES
-spyIndexes=[];
-while(spyIndexes.length<spyCount){
-let r=Math.floor(Math.random()*count);
-if(!spyIndexes.includes(r)) spyIndexes.push(r);
+    }
+
+
+    if(spyCount < 1){
+
+        alert(
+            "Musíš vybrať aspoň jedného špióna."
+        );
+
+        return;
+
+    }
+
+
+    if(spyCount >= count){
+
+        alert(
+            "Špiónov musí byť menej ako hráčov."
+        );
+
+        return;
+
+    }
+
+
+    players =
+        document.getElementById("names")
+        .value
+        .split(",")
+        .map(name => name.trim())
+        .filter(name => name);
+
+
+    if(players.length !== count){
+
+        alert(
+            "Zadaj presne " +
+            count +
+            " mien hráčov."
+        );
+
+        return;
+
+    }
+
+
+    const selectedCategories =
+        [
+            ...document.querySelectorAll(
+                "#categories input:checked"
+            )
+        ].map(input => input.value);
+
+
+    if(selectedCategories.length === 0){
+
+        alert(
+            "Vyber aspoň jednu kategóriu."
+        );
+
+        return;
+
+    }
+
+
+    /* vytvorenie zoznamu slov */
+
+    let pool = [];
+
+    selectedCategories.forEach(category => {
+
+        data[category].forEach(word => {
+
+            pool.push({
+                word:word,
+                category:category
+            });
+
+        });
+
+    });
+
+
+    /* náhodné slovo */
+
+    const selectedWord =
+        pool[
+            Math.floor(
+                Math.random() * pool.length
+            )
+        ];
+
+
+    secretWord =
+        selectedWord.word;
+
+    secretCategory =
+        selectedWord.category;
+
+
+    /* všetci najprv dostanú slovo */
+
+    roles =
+        Array(count).fill("NORMAL");
+
+
+    /*
+        ÚPLNE NÁHODNÝ VÝBER ŠPIONOV
+
+        Vytvoríme všetky indexy hráčov,
+        zamiešame ich a zoberieme prvých N.
+    */
+
+    let indexes =
+        Array.from(
+            {length:count},
+            (_,i) => i
+        );
+
+
+    shuffle(indexes);
+
+
+    spyIndexes =
+        indexes.slice(0,spyCount);
+
+
+    spyIndexes.forEach(index => {
+
+        roles[index] = "SPY";
+
+    });
+
+
+    current = 0;
+
+
+    document
+        .getElementById("setup")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("game")
+        .classList.remove("hidden");
+
+
+    showPlayer();
+
 }
 
-spyIndexes.forEach(i=>{
-roles[i]="🕵️ ŠPIÓN";
-});
 
-current=0;
+/* =====================================================
+   FISHER-YATES SHUFFLE
+   NAOZAJ NÁHODNÉ PORADIE
+===================================================== */
 
-document.getElementById("setup").style.display="none";
-document.getElementById("game").style.display="block";
+function shuffle(array){
 
-showPlayer();
+    for(
+        let i = array.length - 1;
+        i > 0;
+        i--
+    ){
+
+        const j =
+            Math.floor(
+                Math.random() * (i + 1)
+            );
+
+        [
+            array[i],
+            array[j]
+        ] =
+        [
+            array[j],
+            array[i]
+        ];
+
+    }
+
 }
+
+
+/* =====================================================
+   ZOBRAZENIE HRÁČA
+===================================================== */
 
 function showPlayer(){
-document.getElementById("title").innerText="Začína: "+players[current];
-word.innerText=roles[current];
 
-cover.style.opacity=1;
-bar.style.width="0%";
+    document.getElementById("playerNumber")
+        .innerText =
+        "Hráč " +
+        (current + 1) +
+        " / " +
+        players.length;
 
-document.getElementById("nextBtn").style.display="none";
-document.getElementById("revealBtn").style.display="none";
-document.getElementById("restartBtn").style.display="none";
-document.getElementById("spyResult").innerText="";
+
+    document.getElementById("title")
+        .innerText =
+        "Začína: " +
+        players[current];
+
+
+    /*
+        NORMÁLNY HRÁČ
+    */
+
+    if(roles[current] === "NORMAL"){
+
+        word.innerText =
+            secretWord;
+
+    }
+
+
+    /*
+        ŠPION
+    */
+
+    else{
+
+        const hint =
+            hints[secretWord] ||
+            "Toto slovo súvisí s vybranou kategóriou.";
+
+
+        word.innerHTML = `
+
+            <div class="spy-content">
+
+                <div class="spy-icon">
+                    🕵️
+                </div>
+
+                <div class="spy-title">
+                    ŠPIÓN
+                </div>
+
+                <div class="hint-box">
+
+                    <div class="hint-label">
+                        💡 Tvoja nápoveda
+                    </div>
+
+                    <br>
+
+                    ${hint}
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* reset karty */
+
+    cover.style.display = "flex";
+    cover.style.opacity = "1";
+
+    bar.style.width = "0%";
+
+
+    document
+        .getElementById("nextBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("revealBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("restartBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("spyResult")
+        .innerHTML = "";
+
 }
 
-function startHold(){
-progress=0;
 
-hold=setInterval(()=>{
-progress+=5;
-bar.style.width=progress+"%";
+/* =====================================================
+   PODRŽANIE
+===================================================== */
 
-if(progress>=100){
-clearInterval(hold);
-cover.style.opacity=0;
-document.getElementById("nextBtn").style.display="inline-block";
+function startHold(event){
+
+    event.preventDefault();
+
+    if(
+        cover.style.display === "none"
+    ){
+
+        return;
+
+    }
+
+
+    clearInterval(holdTimer);
+
+    holdStartTime =
+        Date.now();
+
+
+    holdTimer =
+        setInterval(() => {
+
+            const elapsed =
+                Date.now() -
+                holdStartTime;
+
+
+            const percent =
+                Math.min(
+                    (elapsed / HOLD_TIME) * 100,
+                    100
+                );
+
+
+            bar.style.width =
+                percent + "%";
+
+
+            if(percent >= 100){
+
+                finishHold();
+
+            }
+
+        },10);
+
 }
-},35);
+
+
+/* =====================================================
+   ODKRYTIE
+===================================================== */
+
+function finishHold(){
+
+    clearInterval(holdTimer);
+
+    holdTimer = null;
+
+    bar.style.width = "100%";
+
+    cover.style.opacity = "0";
+
+
+    setTimeout(() => {
+
+        cover.style.display = "none";
+
+    },150);
+
+
+    document
+        .getElementById("nextBtn")
+        .classList.remove("hidden");
+
 }
+
+
+/* =====================================================
+   PUSTENIE
+===================================================== */
 
 function endHold(){
-if(progress<100){
-clearInterval(hold);
-progress=0;
-bar.style.width="0%";
-}
+
+    clearInterval(holdTimer);
+
+    holdTimer = null;
+
+
+    /*
+        Ak pustíš pred 0.7 sekundou,
+        karta sa neodkryje.
+    */
+
+    if(
+        cover.style.display !== "none"
+    ){
+
+        bar.style.width = "0%";
+
+    }
+
 }
 
-cover.addEventListener("mousedown",startHold);
-cover.addEventListener("touchstart",startHold);
-cover.addEventListener("mouseup",endHold);
-cover.addEventListener("mouseleave",endHold);
-cover.addEventListener("touchend",endHold);
+
+/* =====================================================
+   OVLÁDANIE KARTY
+===================================================== */
+
+cover.addEventListener(
+    "pointerdown",
+    startHold
+);
+
+cover.addEventListener(
+    "pointerup",
+    endHold
+);
+
+cover.addEventListener(
+    "pointercancel",
+    endHold
+);
+
+cover.addEventListener(
+    "pointerleave",
+    endHold
+);
+
+
+/* =====================================================
+   ĎALŠÍ HRÁČ
+===================================================== */
 
 function nextPlayer(){
-current++;
-if(current>=players.length){
-document.getElementById("title").innerText="Koniec hry!";
-document.getElementById("word").innerText="";
-document.getElementById("cover").style.display="none";
-document.getElementById("nextBtn").style.display="none";
-document.getElementById("revealBtn").style.display="inline-block";
-document.getElementById("restartBtn").style.display="inline-block";
-return;
-}
-showPlayer();
+
+    current++;
+
+
+    if(
+        current >= players.length
+    ){
+
+        endGame();
+
+        return;
+
+    }
+
+
+    showPlayer();
+
 }
 
-function showSpies(){
-let spies = spyIndexes.map(i => players[i]);
-document.getElementById("spyResult").innerText =
-"🕵️ Špióni boli: " + spies.join(", ");
-document.getElementById("restartBtn").style.display="inline-block";
+
+/* =====================================================
+   KONIEC
+===================================================== */
+
+function endGame(){
+
+    clearInterval(holdTimer);
+
+
+    document.getElementById("playerNumber")
+        .innerText = "";
+
+
+    document.getElementById("title")
+        .innerText =
+        "🎉 Hra môže začať!";
+
+
+    word.innerHTML = `
+
+        <div class="end-icon">
+            🕵️
+        </div>
+
+        <div>
+            Začnite sa pýtať otázky!
+        </div>
+
+    `;
+
+
+    cover.style.display =
+        "none";
+
+
+    bar.style.width =
+        "0%";
+
+
+    document
+        .getElementById("nextBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("revealBtn")
+        .classList.remove("hidden");
+
+
+    document
+        .getElementById("restartBtn")
+        .classList.remove("hidden");
+
 }
+
+
+/* =====================================================
+   ODHALENIE ŠPIÓNOV
+===================================================== */
+
+function showSpies(){
+
+    const names =
+        spyIndexes.map(
+            index => players[index]
+        );
+
+
+    document.getElementById("spyResult")
+        .innerHTML = `
+
+        <div class="result-box">
+
+            🕵️ <strong>ŠPIONI BOLI:</strong>
+
+            <br><br>
+
+            ${names
+                .map(
+                    name =>
+                    "🔴 " + name
+                )
+                .join("<br>")}
+
+            <br><br>
+
+            🔐 <strong>Tajné slovo:</strong>
+
+            <br>
+
+            ${secretWord}
+
+        </div>
+
+    `;
+
+
+    document
+        .getElementById("revealBtn")
+        .classList.add("hidden");
+
+}
+
+
+/* =====================================================
+   NOVÁ HRA
+===================================================== */
 
 function resetGame(){
 
-players=[]; roles=[]; spyIndexes=[]; current=0;
-secretWord=""; progress=0;
-clearInterval(hold);
+    clearInterval(holdTimer);
 
-document.getElementById("setup").style.display="block";
-document.getElementById("game").style.display="none";
 
-cover.style.opacity=1;
-cover.style.display="flex";
+    players = [];
+    roles = [];
+    spyIndexes = [];
 
-bar.style.width="0%";
-document.getElementById("spyResult").innerText="";
+    current = 0;
+
+    secretWord = "";
+    secretCategory = "";
+
+    holdTimer = null;
+
+
+    document
+        .getElementById("game")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("setup")
+        .classList.remove("hidden");
+
+
+    word.innerText = "";
+
+
+    cover.style.display =
+        "flex";
+
+    cover.style.opacity =
+        "1";
+
+
+    bar.style.width =
+        "0%";
+
+
+    document
+        .getElementById("nextBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("revealBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("restartBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("spyResult")
+        .innerHTML = "";
+
+
+    /* vymaže výber kategórií */
+
+    document
+        .querySelectorAll(
+            "#categories .category"
+        )
+        .forEach(category => {
+
+            category.classList.remove(
+                "selected"
+            );
+
+            category.querySelector(
+                "input"
+            ).checked = false;
+
+        });
+
 }
 
 </script>
